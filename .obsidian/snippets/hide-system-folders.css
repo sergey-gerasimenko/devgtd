@@ -1,0 +1,5 @@
+/* Hide only the two root-level GTD folders in the file explorer. */
+.workspace-leaf-content[data-type="file-explorer"] .nav-folder:has(> .nav-folder-title[data-path="_scripts"]),
+.workspace-leaf-content[data-type="file-explorer"] .nav-folder:has(> .nav-folder-title[data-path="_bases"]) {
+    display: none !important;
+}

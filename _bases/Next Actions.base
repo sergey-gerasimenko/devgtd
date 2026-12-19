@@ -1,0 +1,65 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.folder == "20 Next Actions"
+    - list(type).containsAny("action", "recurring")
+    - list(type).length == 1
+    - list(status).contains("next")
+    - list(status).length == 1
+    - file.path != "20 Next Actions/_Next Actions.md"
+formulas:
+  parent: if(project && project.isType("link"), project.asFile(), null)
+  projectLink: if(formula.parent, formula.parent.asLink(formula.parent.name), null)
+  areaFile: if(area && area.isType("link"), area.asFile(), null)
+  relation: if(formula.projectLink, formula.projectLink, if(formula.areaFile, formula.areaFile.asLink(formula.areaFile.name), null))
+  deadline: if(list(type).contains("recurring"), if(note.next.isType("date"), note.next, null), if(note.due.isType("date"), note.due, null))
+  days_left: if(formula.deadline, (formula.deadline - today()).days, "")
+properties:
+  formula.relation:
+    displayName: Проект или область
+  file.name:
+    displayName: Действие
+  formula.deadline:
+    displayName: Срок
+  note.context:
+    displayName: Контекст
+  note.energy:
+    displayName: Энергия
+  formula.days_left:
+    displayName: ⏱ Дней до срока
+views:
+  - type: table
+    name: Следующие действия
+    filters:
+      and:
+        - list(type).contains("action") || if(formula.deadline, formula.deadline <= today(), false)
+    order:
+      - file.name
+      - formula.relation
+      - formula.deadline
+    columnSize:
+      file.name: 476
+  - type: table
+    name: Все действия
+    groupBy:
+      property: context
+      direction: ASC
+    order:
+      - file.name
+      - context
+      - energy
+      - formula.relation
+      - formula.deadline
+      - formula.days_left
+    sort:
+      - property: file.name
+        direction: DESC
+      - property: formula.relation
+        direction: DESC
+      - property: energy
+        direction: ASC
+    columnSize:
+      file.name: 456
+      formula.relation: 190
+newItemFolder: 20 Next Actions
+newItemTemplate: Templates/Next Action.md

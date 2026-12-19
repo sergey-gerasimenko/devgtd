@@ -1,0 +1,20 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.folder == "60 Agendas"
+    - file.path != "60 Agendas/_Agendas.md"
+    - list(type).contains("agenda")
+    - list(type).length == 1
+properties:
+  file.name:
+    displayName: Повестка
+views:
+  - type: table
+    name: Повестки
+    order:
+      - file.name
+    sort:
+      - property: file.name
+        direction: ASC
+newItemFolder: 60 Agendas
+newItemTemplate: Templates/Agenda.md

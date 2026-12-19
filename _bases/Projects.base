@@ -1,0 +1,57 @@
+filters:
+  and:
+    - file.ext == "md"
+properties:
+  file.name:
+    displayName: Проект
+  note.due:
+    displayName: Срок
+  note.area:
+    displayName: Область
+views:
+  - type: table
+    name: Активные проекты
+    filters:
+      and:
+        - file.folder == "30 Projects"
+        - list(type).contains("project")
+        - list(type).length == 1
+        - list(status).contains("active")
+        - list(status).length == 1
+        - file.path != "30 Projects/_Projects.md"
+    groupBy:
+      property: area
+      direction: ASC
+    order:
+      - file.name
+      - due
+    columnSize:
+      file.name: 343
+  - type: table
+    name: На паузе
+    filters:
+      and:
+        - file.folder == "30 Projects"
+        - list(type).contains("project")
+        - list(type).length == 1
+        - list(status).contains("paused")
+        - list(status).length == 1
+        - file.path != "30 Projects/_Projects.md"
+    groupBy:
+      property: area
+      direction: ASC
+    order:
+      - file.name
+      - due
+    columnSize:
+      file.name: 310
+  - type: list
+    name: Области
+    filters:
+      and:
+        - file.folder == "70 Areas"
+        - file.path != "70 Areas/_Areas.md"
+        - list(type).contains("area")
+        - list(type).length == 1
+    order:
+      - file.name

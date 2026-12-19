@@ -1,0 +1,27 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.folder == "10 Inbox"
+    - list(type).contains("inbox")
+    - list(type).length == 1
+    - list(status).contains("inbox")
+    - list(status).length == 1
+    - file.path != "10 Inbox/_Inbox.md"
+properties:
+  file.name:
+    displayName: Название
+  note.created:
+    displayName: Дата получения
+views:
+  - type: table
+    name: Входящие
+    order:
+      - file.name
+      - created
+    sort:
+      - property: created
+        direction: ASC
+    columnSize:
+      file.name: 474
+newItemFolder: 10 Inbox
+newItemTemplate: Templates/Inbox Item.md

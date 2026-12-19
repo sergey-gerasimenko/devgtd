@@ -1,0 +1,30 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.folder == "90 Journal/Sprints"
+    - list(note.type).contains("journal")
+    - list(note.type).length == 1
+formulas:
+  sprint: file.asLink(file.name)
+  sprint_start: if(note.start.isType("date"), note.start, null)
+  sprint_due: if(note.due.isType("date"), note.due, null)
+  valid_period: if(formula.sprint_start && formula.sprint_due, formula.sprint_start <= formula.sprint_due, false)
+  review_start: if(this.start.isType("date"), this.start, null)
+  review_due: if(this.due.isType("date"), this.due, null)
+  valid_review: if(formula.review_start && formula.review_due, formula.review_start <= formula.review_due, false)
+properties:
+  formula.sprint:
+    displayName: Спринт
+  note.start:
+    displayName: Начало
+  note.due:
+    displayName: Конец
+views:
+  - type: list
+    name: Спринты периода
+    filters: if(formula.valid_period && formula.valid_review, formula.sprint_start <= formula.review_due && formula.sprint_due >= formula.review_start, false)
+    order:
+      - formula.sprint
+    sort:
+      - property: start
+        direction: ASC

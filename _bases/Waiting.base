@@ -1,0 +1,39 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.folder == "40 Waiting"
+    - list(type).contains("waiting")
+    - list(type).length == 1
+    - list(status).contains("waiting")
+    - list(status).length == 1
+    - file.path != "40 Waiting/_Waiting.md"
+formulas:
+  parent: if(project && project.isType("link"), project.asFile(), null)
+  projectLink: if(formula.parent, formula.parent.asLink(formula.parent.name), null)
+properties:
+  file.name:
+    displayName: Что
+  note.waiting_on:
+    displayName: От кого
+  note.due:
+    displayName: Когда проверить
+  formula.projectLink:
+    displayName: Проект
+views:
+  - type: table
+    name: Ожидаю
+    groupBy:
+      property: waiting_on
+      direction: ASC
+    order:
+      - file.name
+      - waiting_on
+      - due
+      - formula.projectLink
+    sort:
+      - property: waiting_on
+        direction: ASC
+    columnSize:
+      file.name: 478
+newItemFolder: 40 Waiting
+newItemTemplate: Templates/Waiting.md

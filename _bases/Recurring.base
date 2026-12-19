@@ -1,0 +1,57 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.folder == "20 Next Actions"
+    - list(type).contains("recurring")
+    - list(type).length == 1
+    - list(status).contains("next")
+    - list(status).length == 1
+    - file.path != "20 Next Actions/_Next Actions.md"
+formulas:
+  next_date: if(note.next.isType("date"), note.next, null)
+  days_left: if(formula.next_date, (formula.next_date - today()).days, "")
+properties:
+  note.every:
+    displayName: Интервал
+  note.next:
+    displayName: Дата повтора
+  note.context:
+    displayName: Контекст
+  note.energy:
+    displayName: Энергия
+  formula.days_left:
+    displayName: ⏱ Дней до повтора
+  file.name:
+    displayName: Повторяющееся действие
+views:
+  - type: table
+    name: Сегодня и просроченные
+    filters:
+      and:
+        - if(formula.next_date, formula.next_date <= today(), false)
+    order:
+      - file.name
+      - context
+      - formula.days_left
+      - every
+      - next
+  - type: table
+    name: Ближайшие 7 дней
+    filters:
+      and:
+        - if(formula.next_date, formula.next_date > today(), false)
+        - if(formula.next_date, formula.next_date <= today() + "7d", false)
+    order:
+      - file.name
+      - context
+      - formula.days_left
+      - every
+      - next
+  - type: list
+    name: Все повторы
+    order:
+      - file.name
+      - every
+      - next
+newItemFolder: 20 Next Actions
+newItemTemplate: Templates/Recurring Action.md

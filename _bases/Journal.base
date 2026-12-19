@@ -1,0 +1,41 @@
+filters:
+  and:
+    - file.ext == "md"
+    - list(note.type).length == 1
+properties:
+  file.name:
+    displayName: Запись
+views:
+  - type: list
+    name: Дневные записи
+    filters:
+      and:
+        - file.folder == "90 Journal/Daily"
+        - list(note.type).contains("journal")
+    order:
+      - file.name
+    sort:
+      - property: file.name
+        direction: DESC
+  - type: list
+    name: История встреч
+    filters:
+      and:
+        - file.folder == "90 Journal/Meetings"
+        - list(note.type).contains("meeting")
+    order:
+      - file.name
+    sort:
+      - property: file.name
+        direction: DESC
+  - type: list
+    name: Обзоры
+    filters:
+      and:
+        - file.folder == "90 Journal/Reviews"
+        - list(note.type).contains("journal")
+    order:
+      - file.name
+    sort:
+      - property: start
+        direction: DESC

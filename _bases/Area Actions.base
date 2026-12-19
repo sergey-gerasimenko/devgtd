@@ -1,0 +1,59 @@
+filters:
+  and:
+    - file.ext == "md"
+formulas:
+  direct: area && area.isType("link") && area == this
+  parent: if(project && project.isType("link"), project.asFile(), null)
+  projectLink: if(formula.parent, formula.parent.asLink(formula.parent.name), null)
+  viaProject: formula.parent && formula.parent.ext == "md" && formula.parent.properties && list(formula.parent.properties.type).contains("project") && list(formula.parent.properties.type).length == 1 && ((formula.parent.folder == "30 Projects" && formula.parent.path != "30 Projects/_Projects.md") || formula.parent.folder == "100 Completed/Projects") && formula.parent.properties.area && formula.parent.properties.area.isType("link") && formula.parent.properties.area == this
+properties:
+  formula.projectLink:
+    displayName: Через проект
+  note.created:
+    displayName: Дата создания
+  file.name:
+    displayName: Материал
+views:
+  - type: list
+    name: Активные проекты
+    filters:
+      and:
+        - file.folder == "30 Projects"
+        - list(type).contains("project")
+        - list(type).length == 1
+        - list(status).contains("active")
+        - list(status).length == 1
+        - file.path != "30 Projects/_Projects.md"
+        - formula.direct
+    order:
+      - file.name
+  - type: table
+    name: Рабочие материалы
+    filters:
+      and:
+        - file.inFolder("80 Reference")
+        - file.folder != "80 Reference"
+        - list(type).contains("reference")
+        - list(type).length == 1
+        - formula.direct || formula.viaProject
+    order:
+      - file.name
+      - formula.projectLink
+      - created
+    sort:
+      - property: created
+        direction: DESC
+    columnSize:
+      formula.projectLink: 281
+  - type: list
+    name: Завершённые проекты
+    filters:
+      and:
+        - file.folder == "100 Completed/Projects"
+        - list(type).contains("project")
+        - list(type).length == 1
+        - list(status).contains("done")
+        - list(status).length == 1
+        - formula.direct
+    order:
+      - file.name

@@ -1,0 +1,29 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.folder == "50 Someday Maybe"
+    - list(type).contains("someday")
+    - list(type).length == 1
+    - list(status).contains("someday")
+    - list(status).length == 1
+    - file.path != "50 Someday Maybe/_Someday Maybe.md"
+properties:
+  note.area:
+    displayName: Область
+  note.created:
+    displayName: Дата записи
+  file.name:
+    displayName: Идея
+views:
+  - type: cards
+    name: Когда-нибудь
+    order:
+      - file.name
+      - area
+      - created
+  - type: list
+    name: Краткий список
+    order:
+      - file.name
+newItemFolder: 50 Someday Maybe
+newItemTemplate: Templates/Someday.md

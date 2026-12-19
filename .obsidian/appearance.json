@@ -1,0 +1,10 @@
+{
+  "enabledCssSnippets": [
+    "base-toolbar-autohide",
+    "hide-system-folders"
+  ],
+  "theme": "moonstone",
+  "translucency": false,
+  "accentColor": "#7380d3",
+  "showRibbon": false
+}

@@ -1,0 +1,50 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.folder == "90 Journal/Sprints"
+    - list(note.type).contains("journal")
+    - list(note.type).length == 1
+formulas:
+  sprint: file.asLink(file.name)
+  sprint_start: if(note.start.isType("date"), note.start, null)
+  sprint_due: if(note.due.isType("date"), note.due, null)
+  valid_period: if(formula.sprint_start && formula.sprint_due, formula.sprint_start <= formula.sprint_due, false)
+  quarter_start: date(today().format("YYYY") + if(today().month <= 3, "-01-01", if(today().month <= 6, "-04-01", if(today().month <= 9, "-07-01", "-10-01"))))
+  quarter_due: date(today().format("YYYY") + if(today().month <= 3, "-03-31", if(today().month <= 6, "-06-30", if(today().month <= 9, "-09-30", "-12-31"))))
+properties:
+  formula.sprint:
+    displayName: Спринт
+  note.start:
+    displayName: Начало
+  note.due:
+    displayName: Конец
+views:
+  - type: table
+    name: Текущий
+    filters: if(formula.valid_period, formula.sprint_start <= today() && formula.sprint_due >= today(), false)
+    order:
+      - formula.sprint
+      - start
+      - due
+    sort:
+      - property: start
+        direction: DESC
+  - type: table
+    name: Этот квартал
+    filters: if(formula.valid_period, formula.sprint_start <= formula.quarter_due && formula.sprint_due >= formula.quarter_start, false)
+    order:
+      - formula.sprint
+      - start
+      - due
+    sort:
+      - property: start
+        direction: DESC
+  - type: table
+    name: Все спринты
+    order:
+      - formula.sprint
+      - start
+      - due
+    sort:
+      - property: start
+        direction: DESC

@@ -1,0 +1,18 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.inFolder("80 Reference")
+    - file.folder != "80 Reference"
+    - list(type).contains("reference")
+    - list(type).length == 1
+properties:
+  note.area:
+    displayName: Область
+  file.name:
+    displayName: Материал
+views:
+  - type: list
+    name: Библиотека материалов
+    order:
+      - file.name
+      - area

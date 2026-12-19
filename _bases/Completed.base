@@ -1,0 +1,66 @@
+filters:
+  and:
+    - file.ext == "md"
+formulas:
+  parent: if(project && project.isType("link"), project.asFile(), null)
+  projectLink: if(formula.parent, formula.parent.asLink(formula.parent.name), null)
+  areaFile: if(area && area.isType("link"), area.asFile(), null)
+  relation: if(formula.projectLink, formula.projectLink, if(formula.areaFile, formula.areaFile.asLink(formula.areaFile.name), null))
+properties:
+  file.name:
+    displayName: Название
+  formula.relation:
+    displayName: Проект или область
+  note.completed:
+    displayName: Дата завершения
+views:
+  - type: table
+    name: К разбору
+    filters:
+      and:
+        - file.folder == "100 Completed/Actions"
+        - list(type).containsAny("action", "waiting", "recurring")
+        - list(type).length == 1
+        - list(status).contains("done")
+        - list(status).length == 1
+    order:
+      - completed
+      - file.name
+      - formula.relation
+    sort:
+      - property: completed
+        direction: DESC
+  - type: table
+    name: Завершённые проекты
+    filters:
+      and:
+        - file.folder == "100 Completed/Projects"
+        - list(type).contains("project")
+        - list(type).length == 1
+        - list(status).contains("done")
+        - list(status).length == 1
+    order:
+      - file.name
+      - formula.relation
+      - completed
+    sort:
+      - property: completed
+        direction: DESC
+    columnSize:
+      formula.relation: 243
+  - type: table
+    name: Отменённые проекты
+    filters:
+      and:
+        - file.folder == "100 Completed/Projects"
+        - list(type).contains("project")
+        - list(type).length == 1
+        - list(status).contains("cancelled")
+        - list(status).length == 1
+    order:
+      - file.name
+      - formula.relation
+      - completed
+    sort:
+      - property: completed
+        direction: DESC

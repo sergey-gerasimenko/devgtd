@@ -1,0 +1,69 @@
+filters:
+  and:
+    - file.ext == "md"
+    - formula.belongs
+formulas:
+  belongs: project && project.isType("link") && project == this
+  section: file.folder.split("/").reverse()[0]
+properties:
+  file.name:
+    displayName: Материал
+  formula.section:
+    displayName: Раздел
+  note.created:
+    displayName: Дата создания
+  note.waiting_on:
+    displayName: От кого
+views:
+  - type: list
+    name: Следующие действия
+    filters:
+      and:
+        - file.folder == "20 Next Actions"
+        - list(type).containsAny("action", "recurring")
+        - list(type).length == 1
+        - list(status).contains("next")
+        - list(status).length == 1
+        - file.path != "20 Next Actions/_Next Actions.md"
+    order:
+      - file.name
+  - type: list
+    name: Ожидания
+    filters:
+      and:
+        - file.folder == "40 Waiting"
+        - list(type).contains("waiting")
+        - list(type).length == 1
+        - list(status).contains("waiting")
+        - list(status).length == 1
+        - file.path != "40 Waiting/_Waiting.md"
+    order:
+      - file.name
+      - waiting_on
+  - type: table
+    name: Материалы
+    filters:
+      and:
+        - file.inFolder("80 Reference")
+        - file.folder != "80 Reference"
+        - list(type).contains("reference")
+        - list(type).length == 1
+    order:
+      - file.name
+      - formula.section
+      - created
+    sort:
+      - property: created
+        direction: DESC
+  - type: list
+    name: История встреч
+    filters:
+      and:
+        - file.folder == "90 Journal/Meetings"
+        - list(type).contains("meeting")
+        - list(type).length == 1
+    order:
+      - file.name
+    sort:
+      - property: file.name
+        direction: DESC

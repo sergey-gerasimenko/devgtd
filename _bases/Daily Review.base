@@ -1,0 +1,51 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.folder == "20 Next Actions"
+    - list(type).contains("action")
+    - list(type).length == 1
+    - list(status).contains("next")
+    - list(status).length == 1
+    - file.path != "20 Next Actions/_Next Actions.md"
+formulas:
+  due_date: if(note.due.isType("date"), note.due, null)
+  days_left: if(formula.due_date, (formula.due_date - today()).days, "")
+  parent: if(project && project.isType("link"), project.asFile(), null)
+  projectLink: if(formula.parent, formula.parent.asLink(formula.parent.name), null)
+properties:
+  note.context:
+    displayName: Контекст
+  formula.days_left:
+    displayName: ⏱ Дней до срока
+  formula.projectLink:
+    displayName: Проект
+  file.name:
+    displayName: Действие
+  note.due:
+    displayName: Срок
+views:
+  - type: table
+    name: Сегодня и просроченные
+    filters:
+      and:
+        - if(formula.due_date, formula.due_date <= today(), false)
+    order:
+      - file.name
+      - context
+      - formula.projectLink
+      - due
+      - formula.days_left
+  - type: table
+    name: Ближайшие 7 дней
+    filters:
+      and:
+        - if(formula.due_date, formula.due_date > today(), false)
+        - if(formula.due_date, formula.due_date <= today() + "7d", false)
+    order:
+      - file.name
+      - context
+      - formula.projectLink
+      - due
+      - formula.days_left
+newItemFolder: 20 Next Actions
+newItemTemplate: Templates/Next Action.md
